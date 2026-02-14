@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Happy Birthday Sayangku</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff3366' d='M16 29s-13-7.6-13-17A7 7 0 0 1 16 8a7 7 0 0 1 13 4c0 9.4-13 17-13 17Z'/%3E%3C/svg%3E">
+<style>
+  :root { --bg1:#ff9a9e; --bg2:#fecfef; --bg3:#fcbad3; --text:#ffffff; --shadow:0 20px 60px rgba(0,0,0,.25); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    display: grid;
+    place-items: center;
+    background: #000000;
+    animation: none;
+    color: var(--text);
+    font-family: "Segoe UI", Inter, system-ui, -apple-system, Roboto, Arial, sans-serif;
+  }
+  @keyframes bgshift {
+    0% { background: radial-gradient(1200px circle at 20% 20%, var(--bg1), var(--bg2)); }
+    100% { background: radial-gradient(1200px circle at 80% 80%, var(--bg3), var(--bg1)); }
+  }
+  .wrap {
+    position: relative;
+    width: 100%;
+    max-width: 960px;
+    padding: 40px 24px;
+    text-align: center;
+  }
+  .card {
+    margin: 0 auto;
+    padding: 0;
+    border-radius: 0;
+    backdrop-filter: none;
+    background: transparent;
+    box-shadow: none;
+  }
+  .display {
+    font-size: clamp(96px, 22vw, 320px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: 2px;
+    text-shadow: 0 10px 35px rgba(0,0,0,.35);
+    will-change: transform, opacity;
+    min-height: 1em;
+  }
+  .final {
+    font-size: clamp(48px, 10vw, 120px);
+  }
+  .fade { animation: fade 700ms ease forwards; }
+  @keyframes fade {
+    0% { opacity: .15; transform: translateY(8px) scale(.96); }
+    100% { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  .reveal { animation: reveal 900ms cubic-bezier(.2,.9,.2,1) forwards; }
+  @keyframes reveal {
+    0% { opacity: 0; transform: scale(.92); letter-spacing: 8px; }
+    100% { opacity: 1; transform: scale(1); letter-spacing: 2px; }
+  }
+  .hearts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+  .hearts span {
+    position: absolute;
+    top: -10%;
+    left: var(--x);
+    opacity: .55;
+    filter: drop-shadow(0 6px 10px rgba(0,0,0,.2));
+    font-size: clamp(16px, 3.2vw, 26px);
+    animation: float var(--dur) linear infinite;
+  }
+  @keyframes float {
+    0% { transform: translateY(-12vh) scale(.9) rotate(0deg); }
+    100% { transform: translateY(112vh) scale(1.25) rotate(360deg); }
+  }
+  .lovefield {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div id="display" class="display"></div>
+    </div>
+    <canvas id="loveCanvas" class="lovefield" aria-hidden="true"></canvas>
+  </div>
+  <script>
+    const display = document.getElementById('display');
+    const seq = ['1','2','3'];
+    let i = 0;
+    function animate(cls) {
+      display.classList.remove('fade','reveal');
+      void display.offsetWidth;
+      display.classList.add(cls);
+    }
+    function next() {
+      if (i < seq.length) {
+        display.classList.remove('final');
+        display.textContent = seq[i++];
+        animate('fade');
+        setTimeout(next, 1000);
+      } else {
+        display.textContent = 'HAPPY BIRTHDAY SAYANGKU ❤️';
+        display.classList.add('final');
+        animate('reveal');
+      }
+    }
+    const canvas = document.getElementById('loveCanvas');
+    const ctx = canvas.getContext('2d');
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    const texts = ['LOVE','LO','OV','VE','L','O','V','E','♡'];
+    function r(a,b){return Math.random()*(b-a)+a}
+    const N = Math.min(240, Math.floor((window.innerWidth*window.innerHeight)/8000));
+    const parts = Array.from({length:N}, () => ({
+      x: r(0, canvas.width),
+      y: r(0, canvas.height),
+      vx: r(-0.25, 0.25),
+      vy: r(0.35, 1.2),
+      s: r(10, 18),
+      o: r(0.35, 0.8),
+      h: r(330, 350),
+      t: texts[Math.floor(r(0, texts.length))]
+    }));
+    function step() {
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      for (let p of parts) {
+        p.x += p.vx + Math.sin(p.y*0.02)*0.25;
+        p.y += p.vy;
+        if (p.y > canvas.height + 24) { p.y = -24; p.x = r(0, canvas.width); }
+        ctx.globalAlpha = p.o;
+        ctx.fillStyle = `hsl(${p.h},85%,70%)`;
+        ctx.font = `${p.s}px "Segoe UI", Inter, system-ui, Arial`;
+        ctx.fillText(p.t, p.x, p.y);
+      }
+      requestAnimationFrame(step);
+    }
+    step();
+    next();
+  </script>
+</body>
+</html>
